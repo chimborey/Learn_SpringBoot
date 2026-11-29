@@ -1,4 +1,4 @@
-# Many-to-Many (ប្រើ @OneToMany + @ManyToOne)
+# 🔀 Many-to-Many (ប្រើ @OneToMany + @ManyToOne)
 
 ---
 
@@ -21,7 +21,7 @@ Student (1) : (N) ──< Enrollment >── (N) : (1) Course
 
 ---
 
-## 1. Dependency
+## 📦 1. Dependency
 ````
 <dependency>
     <groupId>org.springframework.boot</groupId>
@@ -38,8 +38,8 @@ Student (1) : (N) ──< Enrollment >── (N) : (1) Course
 | `PUT` | `/api/students/{id}` | កែប្រែព័ត៌មានសិស្ស ឬ Course ដែលបានចុះឈ្មោះ |
 | `DELETE` | `/api/students/{id}` | លុបសិស្ស (Enrollment ក៏ត្រូវលុបតាម) |
 
-## 3. Entity
-### 3.1  StudentEntity
+## 🗂️ 3. Entity
+### 🎓 3.1  StudentEntity
 ````java
 package com.example.student_demo.model;
 
@@ -94,7 +94,7 @@ public class StudentEntity {
     }
 }
 ````
-### 3.2  CourseEntity
+### 📚 3.2  CourseEntity
 ````java
 package com.example.student_demo.model;
 
@@ -132,7 +132,7 @@ public class CourseEntity {
     private List<EnrollmentEntity> enrollments = new ArrayList<>();
 }
 ````
-### 3.3  EnrollmentId (Composite Primary Key)
+### 🔑 3.3  EnrollmentId (Composite Primary Key)
 ````java
 package com.example.student_demo.model;
 
@@ -161,7 +161,7 @@ public class EnrollmentId implements Serializable { // ត្រូវ implement
     private Long courseId;  // ផ្នែកទី២ នៃ Primary Key
 }
 ````
-### 3.4  EnrollmentEntity (Join Entity)
+### 🔗 3.4  EnrollmentEntity (Join Entity)
 ````java
 package com.example.student_demo.model;
 
@@ -207,8 +207,8 @@ public class EnrollmentEntity {
     private LocalDateTime enrolledAt;
 }
 ````
-## 4.DTO (Request / Response)
-### 4.1. StudentRequest
+## 📨 4.DTO (Request / Response)
+### 📥 4.1. StudentRequest
 ````java
 package com.example.student_demo.dto.request;
 
@@ -238,7 +238,7 @@ public class StudentRequest implements Serializable { // DTO សម្រាប�
     private List<Long> courseIds;
 }
 ````
-### 4.2. StudentResponse
+### 📤 4.2. StudentResponse
 ````java
 package com.example.student_demo.dto.response;
 
@@ -261,7 +261,7 @@ public class StudentResponse implements Serializable { // DTO សម្រាប
     private List<EnrollmentResponse> courses; // បញ្ជី Course ដែលបានចុះឈ្មោះ
 }
 ````
-### 4.3. EnrollmentResponse
+### 📤 4.3. EnrollmentResponse
 ````java
 package com.example.student_demo.dto.response;
 
@@ -284,8 +284,8 @@ public class EnrollmentResponse implements Serializable { // DTO សម្រា
     private LocalDateTime enrolledAt; // កាលបរិច្ឆេទចុះឈ្មោះ
 }
 ````
-## 5. Repository
-### 5.1. StudentRepo
+## 🗄️ 5. Repository
+### 🎓 5.1. StudentRepo
 ````java
 package com.example.student_demo.repository;
 
@@ -300,7 +300,7 @@ public interface StudentRepo extends JpaRepository<StudentEntity, Long> {
     boolean existsByName(String name);
 }
 ````
-### 5.2. CourseRepo
+### 📚 5.2. CourseRepo
 ````java
 package com.example.student_demo.repository;
 
@@ -313,7 +313,7 @@ public interface CourseRepo extends JpaRepository<CourseEntity, Long> {
     // ប្រើ findAllById(Iterable<Long>) ដែលមានស្រាប់ក្នុង JpaRepository ដើម្បីទាញ Course ច្រើនតាម ID
 }
 ````
-## 6. StudentService
+## ⚙️ 6. StudentService
 ````java
 package com.example.student_demo.service;
 
@@ -389,7 +389,7 @@ public class StudentService {
     }
 }
 ````
-## 7. StudentController
+## 🎮 7. StudentController
 ````java
 package com.example.student_demo.controller;
 
@@ -421,10 +421,10 @@ public class StudentController {
     }
 }
 ````
-## 8. Test
+## 🧪 8. Test
 សាកល្បង API ដោយប្រើ Postman ឬ curl។
 
-### 8.1. រៀបចំទិន្នន័យ Course ជាមុន
+### 🛠️ 8.1. រៀបចំទិន្នន័យ Course ជាមុន
 ដោយសារ API នេះទទួលតែ `courseIds` យើងត្រូវមាន Course ក្នុង Database ជាមុនសិន៖
 ````sql
 INSERT INTO course (title) VALUES ('Java Spring Boot');
@@ -432,7 +432,7 @@ INSERT INTO course (title) VALUES ('Database Design');
 INSERT INTO course (title) VALUES ('Web Development');
 ````
 
-### 8.2. បង្កើត Student ហើយចុះឈ្មោះ Course ច្រើន (Success)
+### ✅ 8.2. បង្កើត Student ហើយចុះឈ្មោះ Course ច្រើន (Success)
 **Request**
 ````
 POST http://localhost:8080/api/students
@@ -462,7 +462,7 @@ curl -X POST http://localhost:8080/api/students \
 }
 ````
 
-### 8.3. Validation Error (ខ្វះ courseIds)
+### ⚠️ 8.3. Validation Error (ខ្វះ courseIds)
 **Request Body**
 ````json
 {
@@ -472,7 +472,7 @@ curl -X POST http://localhost:8080/api/students \
 ````
 **លទ្ធផល:** `400 Bad Request` ដោយសារ `@NotEmpty(message = "Course IDs are required.")`
 
-### 8.4. Course រកមិនឃើញ
+### 🔍 8.4. Course រកមិនឃើញ
 **Request Body**
 ````json
 {
@@ -482,12 +482,12 @@ curl -X POST http://localhost:8080/api/students \
 ````
 **លទ្ធផល:** Exception `Some courses were not found in database`
 
-### 8.5. ឈ្មោះស្ទួន (Duplicate)
+### 🔁 8.5. ឈ្មោះស្ទួន (Duplicate)
 ផ្ញើ Request ដូចក្នុង 8.2 ម្តងទៀតជាមួយ `name` ដដែល។
 
 **លទ្ធផល:** Exception `Name is already exists with Sok Dara in database`
 
-### 8.6. ពិនិត្យទិន្នន័យក្នុង Database
+### 🗃️ 8.6. ពិនិត្យទិន្នន័យក្នុង Database
 ````sql
 SELECT * FROM student;
 SELECT * FROM course;
@@ -510,7 +510,7 @@ SELECT * FROM enrollment;
 
 > Table `enrollment` ប្រើ `(student_id, course_id)` ជា Composite Primary Key ដូច្នេះសិស្សម្នាក់មិនអាចចុះឈ្មោះ Course ដដែលពីរដងបានទេ។
 
-## 9. ប្រៀបធៀប @ManyToMany ធម្មតា និង Join Entity
+## ⚖️ 9. ប្រៀបធៀប @ManyToMany ធម្មតា និង Join Entity
 | ចំណុច | @ManyToMany ធម្មតា | @OneToMany + @ManyToOne (Join Entity) |
 | :--- | :--- | :--- |
 | Table កណ្តាល | បង្កើតដោយស្វ័យប្រវត្តិ | បង្កើតជា Entity ដោយខ្លួនឯង |
