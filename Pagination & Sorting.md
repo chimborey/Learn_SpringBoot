@@ -1,4 +1,4 @@
-# Pagination & Sorting
+# 📄 Pagination & Sorting
 
 ---
 
@@ -18,7 +18,7 @@ Spring Data JPA ផ្តល់ Interface `Pageable` និង `Page<T>` ដែ�
 
 ---
 
-## 1. Dependency
+## 📦 1. Dependency
 ````
     <!-- 1. Spring Data JPA: សម្រាប់គ្រប់គ្រង Entity, Relationship និងភ្ជាប់ Database -->
     <dependency>
@@ -40,7 +40,7 @@ Spring Data JPA ផ្តល់ Interface `Pageable` និង `Page<T>` ដែ�
     </dependency>
 
 ````
-### 1.1. application.properties
+### ⚙️ 1.1. application.properties
 ឯកសារនេះស្ថិតនៅ `src/main/resources/application.properties`
 ````properties
 # ===== Pagination =====
@@ -64,7 +64,7 @@ spring.data.web.pageable.one-indexed-parameters=false
 | `size` | int | `10` | ចំនួនទិន្នន័យក្នុងមួយទំព័រ |
 | `sort` | String | `firstName,asc` | តម្រៀបតាម `field,ទិសដៅ` (ឧ. `lastName,desc`) |
 
-## 3. PageResponse
+## 📨 3. PageResponse
 ````java
 package com.example.person_demo.dto.response;
 
@@ -105,7 +105,7 @@ public record PageResponse<T>(
 }
 ````
 
-## 4. Repository
+## 🗄️ 4. Repository
 ````java
 package com.example.person_demo.repository;
 
@@ -127,7 +127,7 @@ public interface PageRepo extends JpaRepository<PersonEntity, Long> {
 ````
 > 💡 `findAll(Pageable pageable)` មានស្រាប់ក្នុង `JpaRepository` (តាមរយៈ `PagingAndSortingRepository`) ដូច្នេះមិនចាំបាច់សរសេរថែមទេ។
 
-## 5. PageService
+## ⚙️ 5. PageService
 ````java
 package com.example.person_demo.service;
 
@@ -183,7 +183,7 @@ public class PageService {
 }
 ````
 
-## 6. PageController
+## 🎮 6. PageController
 ````java
 package com.example.person_demo.controller;
 
@@ -226,16 +226,16 @@ public class PageController {        // ឈ្មោះ PageController (មិ�
 }
 ````
 
-## 7. Test
+## 🧪 7. Test
 សាកល្បង API ដោយប្រើ Postman ឬ curl។
 
-### 7.1. Pagination (កំណត់ page និង size)
+### 📑 7.1. Pagination (កំណត់ page និង size)
 ````
-GET http://localhost:8080/api/page/getPage?page=0&size=2,DESC
+GET http://localhost:8080/api/page/getPage?page=0&size=2&sort=firstName,asc
 ````
 **curl**
 ````bash
-curl "http://localhost:8080/api/page/getPage?page=0&size=2,DESC"
+curl "http://localhost:8080/api/page/getPage?page=0&size=2&sort=firstName,asc"
 ````
 **Response (200 OK)**
 ````json
@@ -262,13 +262,13 @@ curl "http://localhost:8080/api/page/getPage?page=0&size=2,DESC"
 }
 ````
 
-### 7.2. ទំព័រចុងក្រោយ
+### ⏭️ 7.2. ទំព័រចុងក្រោយ
 ````
 GET http://localhost:8080/api/page/getPage?page=2&size=2
 ````
 **លទ្ធផល:** ទទួលបាន ១ នាក់ (**Sophea**) ➜ `elementPage = 1`, `last = true`
 
-### 7.3. Sorting (តម្រៀប)
+### 🔃 7.3. Sorting (តម្រៀប)
 | Request | លទ្ធផល (តាមលំដាប់) |
 | :--- | :--- |
 | `?sort=firstName,asc` | Chan, Dara, Rith, Sok, Sophea |
@@ -281,20 +281,20 @@ GET http://localhost:8080/api/page/getPage?page=2&size=2
 GET http://localhost:8080/api/page/getPage?sort=lastName,desc&sort=firstName,asc
 ````
 
-### 7.4. Search + Pagination + Sorting រួមគ្នា
+### 🔍 7.4. Search + Pagination + Sorting រួមគ្នា
 ````
 GET http://localhost:8080/api/page/getPage?keyword=so&page=0&size=10&sort=firstName,asc
 ````
 **លទ្ធផល:** ស្វែងរក `firstName` ដែលមាន "so" (មិនប្រកាន់អក្សរតូច/ធំ) ➜ **Sok, Sophea** ➜ `elementPage = 2`, `totalPage = 1`, `last = true`
 
-### 7.5. ករណីមានបញ្ហា
+### ⚠️ 7.5. ករណីមានបញ្ហា
 | Request | លទ្ធផល |
 | :--- | :--- |
 | `?sort=abc,asc` (Field មិនមានក្នុង Entity) | Error (`PropertyReferenceException`) ➜ ត្រូវប្រើតែ Field ដែលមានក្នុង `PersonEntity` (`id`, `firstName`, `lastName`) |
 | `?page=99` (ហួសទំព័រសរុប) | `content` ទទេ (`[]`) ប៉ុន្តែមិនមាន Error |
 | `?keyword=xyz` (រកមិនឃើញ) | `content` ទទេ, `totalPage = 0` |
 
-## 8. ចំណាំបន្ថែម
+## 💡 8. ចំណាំបន្ថែម
 - **កំណត់ Size អតិបរមា** ដើម្បីការពារ Client ស្នើ `size` ធំពេក (Default របស់ Spring គឺ 2000) ក្នុង `application.properties`៖
 ````properties
 spring.data.web.pageable.max-page-size=100
