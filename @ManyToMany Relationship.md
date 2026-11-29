@@ -7,7 +7,7 @@
 ជំនួសឱ្យការប្រើ `@ManyToMany` ដោយផ្ទាល់ យើងបំបែកវាជា **ទំនាក់ទំនង One-to-Many ពីរ** តាមរយៈ **Entity កណ្តាល (Join Entity)**៖
 
 ````
-Student (1) ──< Enrollment >── (1) Course
+Student (1) : (N) ──< Enrollment >── (N) : (1) Course
         @OneToMany     @ManyToOne
 ```` 
 
