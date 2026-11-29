@@ -20,10 +20,25 @@ Spring Data JPA ផ្តល់ Interface `Pageable` និង `Page<T>` ដែ�
 
 ## 1. Dependency
 ````
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId>
-</dependency>
+    <!-- 1. Spring Data JPA: សម្រាប់គ្រប់គ្រង Entity, Relationship និងភ្ជាប់ Database -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!-- 2. Lombok: សម្រាប់ប្រើ Annotations ដូចជា @Data, @Builder, @AllArgsConstructor -->
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+        <optional>true</optional>
+    </dependency>
+
+    <!-- 3. Spring Web: សម្រាប់បង្កើត REST API (Controller) -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
 ````
 ### 1.1. application.properties
 ឯកសារនេះស្ថិតនៅ `src/main/resources/application.properties`
