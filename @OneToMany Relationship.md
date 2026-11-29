@@ -1,4 +1,4 @@
-# @OneToMany
+# 🔗 @OneToMany
 
 ---
 
@@ -13,7 +13,7 @@ Person (1) : (N) ──< Address
 ```` 
 ---
 
-## 1. Dependency
+## 📦 1. Dependency
 ````
 <dependency>
     <groupId>org.springframework.boot</groupId>
@@ -30,8 +30,8 @@ Person (1) : (N) ──< Address
 | `PUT` | `/api/persons/{id}` | កែប្រែព័ត៌មានបុគ្គល |
 | `DELETE` | `/api/persons/{id}` | លុបព័ត៌មានបុគ្គល (Address ក៏ត្រូវលុបតាម) |
 
-## 3. Entity
-### 3.1  PersonEntity
+## 🗂️ 3. Entity
+### 👤 3.1  PersonEntity
 ````java
 package com.example.person_demo.model;
 
@@ -89,7 +89,7 @@ public class PersonEntity {
     }
 }
 ````
-### 3.2  AddressEntity
+### 🏠 3.2  AddressEntity
 ````java
 package com.example.person_demo.model;
 
@@ -129,8 +129,8 @@ public class AddressEntity {
     private PersonEntity person;
 }
 ````
-## 4.DTO (Request / Response)
-### 4.1. PersonRequest
+## 📨 4.DTO (Request / Response)
+### 📥 4.1. PersonRequest
 ````java
 package com.example.person_demo.dto.request;
 
@@ -165,7 +165,7 @@ public class PersonRequest implements Serializable { // DTO សម្រាប�
     private List<AddressRequest> addresses;
 }
 ````
-### 4.2. AddressRequest
+### 📥 4.2. AddressRequest
 ````java
 package com.example.person_demo.dto.request;
 
@@ -190,7 +190,7 @@ public class AddressRequest implements Serializable { // DTO សម្រាប�
     private String city;
 }
 ````
-### 4.3. PersonResponse
+### 📤 4.3. PersonResponse
 ````java
 package com.example.person_demo.dto.response;
 
@@ -214,7 +214,7 @@ public class PersonResponse implements Serializable { // DTO សម្រាប�
     private List<AddressResponse> addresses; // បញ្ជី Address ទាំងអស់របស់ Person
 }
 ````
-### 4.4. AddressResponse
+### 📤 4.4. AddressResponse
 ````java
 package com.example.person_demo.dto.response;
 
@@ -237,7 +237,7 @@ public class AddressResponse implements Serializable { // DTO សម្រាប
     private String city;    // ឈ្មោះក្រុង/ខេត្ត
 }
 ````
-## 5. Repository
+## 🗄️ 5. Repository
 ````java
 package com.example.person_demo.repository;
 
@@ -252,7 +252,7 @@ public interface PersonRepo extends JpaRepository<PersonEntity, Long> { // JpaRe
     boolean existsByFirstName(String firstName);
 }
 ````
-## 6. PersonService
+## ⚙️ 6. PersonService
 ````java
 package com.example.person_demo.service;
 
@@ -321,7 +321,7 @@ public class PersonService {
     }
 }
 ````
-## 7. PersonController
+## 🎮 7. PersonController
 ````java
 package com.example.person_demo.controller;
 
@@ -353,10 +353,10 @@ public class PersonController {
     }
 }
 ````
-## 8. Test
+## 🧪 8. Test
 សាកល្បង API ដោយប្រើ Postman ឬ curl។
 
-### 8.1. បង្កើត Person ថ្មីជាមួយ Address ច្រើន (Success)
+### ✅ 8.1. បង្កើត Person ថ្មីជាមួយ Address ច្រើន (Success)
 **Request**
 ````
 POST http://localhost:8080/api/persons
@@ -391,7 +391,7 @@ curl -X POST http://localhost:8080/api/persons \
 }
 ````
 
-### 8.2. Validation Error (ខ្វះ Address)
+### ⚠️ 8.2. Validation Error (ខ្វះ Address)
 **Request Body**
 ````json
 {
@@ -402,12 +402,12 @@ curl -X POST http://localhost:8080/api/persons \
 ````
 **លទ្ធផល:** `400 Bad Request` ដោយសារ `@NotEmpty(message = "Addresses are required.")`
 
-### 8.3. First Name ស្ទួន (Duplicate)
+### 🔁 8.3. First Name ស្ទួន (Duplicate)
 ផ្ញើ Request ដូចក្នុង 8.1 ម្តងទៀតជាមួយ `firstName` ដដែល។
 
 **លទ្ធផល:** Exception `First Name is already exists with Sok in database`
 
-### 8.4. ពិនិត្យទិន្នន័យក្នុង Database
+### 🗃️ 8.4. ពិនិត្យទិន្នន័យក្នុង Database
 ````sql
 SELECT * FROM person;
 SELECT * FROM address;
@@ -423,7 +423,7 @@ SELECT * FROM address;
 
 > Address ទាំងពីរមាន `person_id` ដូចគ្នា (Foreign Key ទៅ Person តែមួយ) ដែលបង្ហាញពីទំនាក់ទំនង One-to-Many។
 
-## 9. ភាពខុសគ្នារវាង @OneToOne និង @OneToMany
+## ⚖️ 9. ភាពខុសគ្នារវាង @OneToOne និង @OneToMany
 | ចំណុច | @OneToOne | @OneToMany |
 | :--- | :--- | :--- |
 | ទំនាក់ទំនង | ១ ទល់ ១ | ១ ទល់ ច្រើន |
