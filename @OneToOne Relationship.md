@@ -1,4 +1,4 @@
-# @OneToOne
+# 🔗 @OneToOne
 
 ---
 
@@ -10,7 +10,7 @@ Person (1) : (1) Address
 ```` 
 ---
 
-## 1. Dependency
+## 📦 1. Dependency
 ````
 <dependency>
     <groupId>org.springframework.boot</groupId>
@@ -27,8 +27,8 @@ Person (1) : (1) Address
 | `PUT` | `/api/persons/{id}` | កែប្រែព័ត៌មានបុគ្គល |
 | `DELETE` | `/api/persons/{id}` | លុបព័ត៌មានបុគ្គល |
 
-## 3. Entity
-### 3.1  PersonEntity
+## 🗂️ 3. Entity
+### 👤 3.1  PersonEntity
 ````java
 package com.example.person_demo.model;
 
@@ -67,7 +67,7 @@ public class PersonEntity {
     private PassPortEntity passPort;
 }
 ````
-### 3.2  PassPortEntity
+### 🛂 3.2  PassPortEntity
 ````java
 package com.example.person_demo.model;
 
@@ -107,8 +107,8 @@ public class PassPortEntity {
     private PersonEntity person;
 }
 ````
-## 4.DTO (Request)
-### 4.1. PersonRequest
+## 📨 4.DTO (Request)
+### 📥 4.1. PersonRequest
 ````java
 package com.example.person_demo.dto.request;
 
@@ -142,7 +142,7 @@ public class PersonRequest implements Serializable { // DTO សម្រាប�
     private PassportRequest passPort;
 }
 ````
-### 4.2. PassPortRequest
+### 📥 4.2. PassPortRequest
 ````java
 package com.example.person_demo.dto.request;
 
@@ -167,7 +167,7 @@ public class PassportRequest implements Serializable { // DTO សម្រាប
     private LocalDateTime createAt; // កាលបរិច្ឆេទបង្កើត
 }
 ````
-### 4.3. PersonResponse
+### 📤 4.3. PersonResponse
 ````java
 package com.example.person_demo.dto.response;
 
@@ -190,7 +190,7 @@ public class PersonResponse implements Serializable { // DTO សម្រាប�
     private PassportResponse passPort; // ព័ត៌មាន PassPort
 }
 ````
-### 4.4. PassPortResponse
+### 📤 4.4. PassPortResponse
 ````java
 package com.example.person_demo.dto.response;
 
@@ -214,7 +214,7 @@ public class PassportResponse implements Serializable { // DTO សម្រា�
     private LocalDateTime createAt; // កាលបរិច្ឆេទបង្កើត
 }
 ````
-## 5. Repository
+## 🗄️ 5. Repository
 ````java
 package com.example.person_demo.repository;
 
@@ -234,7 +234,7 @@ public interface PersonRepo extends JpaRepository<PersonEntity, Long> { // JpaRe
     boolean existsByFirstName(String firstName);
 }
 ````
-## 6. PersonService
+## ⚙️ 6. PersonService
 ````java
 package com.example.person_demo.service;
 
@@ -302,7 +302,7 @@ public class PersonService {
     }
 }
 ````
-## 7. PersonController
+## 🎮 7. PersonController
 ````java
 package com.example.person_demo.controller;
 
@@ -334,10 +334,10 @@ public class PersonController {
     }
 }
 ````
-## 8. Test
+## 🧪 8. Test
 សាកល្បង API ដោយប្រើ Postman ឬ curl។
 
-### 8.1. បង្កើត Person ថ្មី (Success)
+### ✅ 8.1. បង្កើត Person ថ្មី (Success)
 **Request**
 ````
 POST http://localhost:8080/api/person/create
@@ -374,7 +374,7 @@ curl -X POST http://localhost:8080/api/person/create \
 ````
 > 📝 **ចំណាំ:** Response ខាងលើជាលទ្ធផលដែលរំពឹងទុក បន្ទាប់ពីកែ `lastName(request.getLastName())` និង `personID(savePerson.getId())` ក្នុង `PersonService`។
 
-### 8.2. Validation Error (ខ្វះ PassPort)
+### ⚠️ 8.2. Validation Error (ខ្វះ PassPort)
 **Request Body**
 ````json
 {
@@ -384,12 +384,12 @@ curl -X POST http://localhost:8080/api/person/create \
 ````
 **លទ្ធផល:** `400 Bad Request` ដោយសារ `@NotNull(message = "PassPort is required.")`
 
-### 8.3. First Name ស្ទួន (Duplicate)
+### 🔁 8.3. First Name ស្ទួន (Duplicate)
 ផ្ញើ Request ដូចក្នុង 8.1 ម្តងទៀតជាមួយ `firstName` ដដែល។
 
 **លទ្ធផល:** Exception `First Name is already exists with Sok in database`
 
-### 8.4. ពិនិត្យទិន្នន័យក្នុង Database
+### 🗃️ 8.4. ពិនិត្យទិន្នន័យក្នុង Database
 ````sql
 SELECT * FROM person;
 SELECT * FROM pass_port;
