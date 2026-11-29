@@ -6,6 +6,11 @@
 
 **ឧទាហរណ៍៖** Person ១ នាក់ អាចមាន Address ច្រើន ប៉ុន្តែ Address ១ ជាកម្មសិទ្ធិរបស់ Person តែ ១ នាក់។
 
+
+````
+Person (1) : (N) ──< Address
+        @OneToMany
+```` 
 ---
 
 ## 1. Dependency
