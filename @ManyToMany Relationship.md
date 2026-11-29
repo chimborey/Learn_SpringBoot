@@ -8,7 +8,7 @@
 
 ````
 Student (1) : (N) ──< Enrollment >── (N) : (1) Course
-        @OneToMany     @ManyToOne
+        @OneToMany                     @ManyToOne
 ```` 
 
 - `StudentEntity` **@OneToMany** → `EnrollmentEntity`
