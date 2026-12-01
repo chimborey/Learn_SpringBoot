@@ -42,7 +42,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Data តិ
+@Data
 @Entity
 @Table(name = "person")
 public class PersonEntity {
