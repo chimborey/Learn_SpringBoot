@@ -39,26 +39,26 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 
-@AllArgsConstructor // បង្កើត Constructor ដែលមាន Parameter គ្រប់ Field
-@NoArgsConstructor  // បង្កើត Constructor ទទេ (JPA តម្រូវឱ្យមាន)
-@Builder            // អនុញ្ញាតឱ្យបង្កើត Object ដោយប្រើ Builder Pattern
-@Data               // បង្កើត Getter, Setter, toString, equals, hashCode ដោយស្វ័យប្រវត្តិ
-@Entity             // ប្រាប់ JPA ថា Class នេះជា Entity ភ្ជាប់ទៅ Table មួយក្នុង Database
-@Table(name = "person") // កំណត់ឈ្មោះ Table ក្នុង Database ថា "person"
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Data តិ
+@Entity
+@Table(name = "person")
 public class PersonEntity {
 
-    @Id // កំណត់ Field នេះជា Primary Key
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // ឱ្យ Database បង្កើតតម្លៃ ID ដោយស្វ័យប្រវត្តិ (Auto Increment)
-    @Column(nullable = false) // Column នេះមិនអាចទទេ (NOT NULL)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
-    @Column(name = "first_name", nullable = false) // ឈ្មោះ Column "first_name" ហើយតម្រូវឱ្យមានតម្លៃ
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(name = "last_name") // ឈ្មោះ Column "last_name" (អាចទទេបាន)
+    @Column(name = "last_name")
     private String lastName;
 
-    // ទំនាក់ទំនង One-to-One ទៅ PassPortEntity (ជា Inverse Side / ផ្នែកមិនមាន Foreign Key)
+    // @OneToOne  : PersonEntity ជាអ្នកកាន់កាប់ Primary Key
     // mappedBy = "person"      : ប្រាប់ថា Field "person" នៅក្នុង PassPortEntity ជាអ្នកគ្រប់គ្រងទំនាក់ទំនង (Owning Side)
     // cascade = CascadeType.ALL: ប្រតិបត្តិការលើ Person (save, update, delete) នឹងដំណើរការលើ PassPort ផងដែរ
     // orphanRemoval = true     : ប្រសិនបើ PassPort ត្រូវបានផ្តាច់ពី Person វានឹងត្រូវលុបចេញពី Database
@@ -79,26 +79,26 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@AllArgsConstructor // បង្កើត Constructor ដែលមាន Parameter គ្រប់ Field
-@NoArgsConstructor  // បង្កើត Constructor ទទេ
-@Builder            // អនុញ្ញាតឱ្យប្រើ Builder Pattern
-@Data               // បង្កើត Getter, Setter, toString, equals, hashCode
-@Entity             // កំណត់ជា Entity របស់ JPA
-@Table(name = "pass_port") // ភ្ជាប់ទៅ Table "pass_port" ក្នុង Database
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Data
+@Entity
+@Table(name = "pass_port") 
 public class PassPortEntity {
 
-    @Id // Primary Key របស់ Table pass_port
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto Increment ដោយ Database
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
     private Long id;
 
-    @Column(name = "pass_port_no", nullable = false) // លេខលិខិតឆ្លងដែន (តម្រូវឱ្យមាន)
+    @Column(name = "pass_port_no", nullable = false)
     private String passPortNo;
 
-    @Column(name = "create_at", nullable = false) // កាលបរិច្ឆេទបង្កើត (តម្រូវឱ្យមាន)
+    @Column(name = "create_at", nullable = false)
     private LocalDateTime createAt;
 
-    // ទំនាក់ទំនង One-to-One ត្រឡប់ទៅ Person (ជា Owning Side / ផ្នែកមាន Foreign Key)
+    // @OneToOne  : PersonEntity ជាអ្នកទទួល​ Foriegn Key
     @OneToOne
     // @MapsId : ប្រើតម្លៃ Primary Key របស់ Person ធ្វើជា Primary Key របស់ PassPort (Shared Primary Key)
     @MapsId
@@ -184,9 +184,9 @@ import java.io.Serializable;
 @Builder
 public class PersonResponse implements Serializable { // DTO សម្រាប់ផ្ញើទិន្នន័យ Person ត្រឡប់ទៅ Client
 
-    private Long id;                  // ID របស់ Person
-    private String firstName;         // នាមខ្លួន
-    private String lastName;          // នាមត្រកូល
+    private Long id;
+    private String firstName;
+    private String lastName;
     private PassportResponse passPort; // ព័ត៌មាន PassPort
 }
 ````
@@ -210,8 +210,8 @@ import java.time.LocalDateTime;
 public class PassportResponse implements Serializable { // DTO សម្រាប់ផ្ញើទិន្នន័យ PassPort ត្រឡប់ទៅ Client
 
     private Long personID;          // ID របស់ Person ដែលជាម្ចាស់ PassPort
-    private String passPortNo;      // លេខលិខិតឆ្លងដែន
-    private LocalDateTime createAt; // កាលបរិច្ឆេទបង្កើត
+    private String passPortNo;
+    private LocalDateTime createAt;
 }
 ````
 ## 🗄️ 5. Repository
@@ -275,9 +275,9 @@ public class PersonService {
                     .passPortNo(request.getPassPort().getPassPortNo())
                     .createAt(request.getPassPort().getCreateAt())
                     .build();
-            passPort.setPerson(person); // ភ្ជាប់ PassPort ទៅ Person (កំណត់ Owning Side)
+            passPort.setPerson(person); // ភ្ជាប់ PassPort ទៅ Person
         }
-        person.setPassPort(passPort); // ភ្ជាប់ Person ទៅ PassPort (កំណត់ Inverse Side)
+        person.setPassPort(passPort); // ភ្ជាប់ Person ទៅ PassPort
 
         // ៤. រក្សាទុក Person ចូល Database (PassPort ក៏ត្រូវរក្សាទុកដែរ ដោយសារ CascadeType.ALL)
         PersonEntity savePerson = personRepo.save(person);
