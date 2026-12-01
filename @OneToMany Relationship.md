@@ -45,48 +45,33 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
-@AllArgsConstructor // បង្កើត Constructor ដែលមាន Parameter គ្រប់ Field
-@NoArgsConstructor  // បង្កើត Constructor ទទេ (JPA តម្រូវឱ្យមាន)
-@Builder            // អនុញ្ញាតឱ្យបង្កើត Object ដោយប្រើ Builder Pattern
-@Getter             // បង្កើត Getter
-@Setter             // បង្កើត Setter
-// ចំណាំ: មិនប្រើ @Data ទេ ព្រោះ Entity ភ្ជាប់គ្នាទាំងពីរទិស (Bidirectional)
-// toString/hashCode របស់ @Data អាចហៅគ្នាទៅវិញទៅមកមិនចេះចប់ (StackOverflowError)
-@Entity             // ប្រាប់ JPA ថា Class នេះជា Entity ភ្ជាប់ទៅ Table មួយក្នុង Database
-@Table(name = "person") // កំណត់ឈ្មោះ Table ក្នុង Database ថា "person"
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Getter
+@Setter
+@Entity
+@Table(name = "person")
 public class PersonEntity {
 
-    @Id // កំណត់ Field នេះជា Primary Key
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // ឱ្យ Database បង្កើតតម្លៃ ID ដោយស្វ័យប្រវត្តិ (Auto Increment)
-    @Column(nullable = false) // Column នេះមិនអាចទទេ (NOT NULL)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
     private Long id;
 
-    @Column(name = "first_name", nullable = false) // ឈ្មោះ Column "first_name" ហើយតម្រូវឱ្យមានតម្លៃ
+    @Column(name = "first_name", nullable = false)
     private String firstName;
-
-    @Column(name = "last_name") // ឈ្មោះ Column "last_name" (អាចទទេបាន)
+    @Column(name = "last_name")
     private String lastName;
 
-    // ទំនាក់ទំនង One-to-Many ទៅ AddressEntity (ជា Inverse Side / ផ្នែកមិនមាន Foreign Key)
-    // mappedBy = "person"      : ប្រាប់ថា Field "person" នៅក្នុង AddressEntity ជាអ្នកគ្រប់គ្រងទំនាក់ទំនង (Owning Side)
+    // ទំនាក់ទំនង One-to-Many ទៅ AddressEntity ដោយ​ PersonEntity ជាអ្នកកាន់ primary key ចំណែក AddressEntity ជាអ្នកទទួល foriegn key
+    // mappedBy = "person"      : ប្រាប់ថា Field "person" នៅក្នុង AddressEntity ជាអ្នកគ្រប់គ្រងទំនាក់ទំនង
     // cascade = CascadeType.ALL: ប្រតិបត្តិការលើ Person (save, update, delete) នឹងដំណើរការលើ Address ផងដែរ
     // orphanRemoval = true     : ប្រសិនបើ Address ត្រូវបានដកចេញពី List វានឹងត្រូវលុបចេញពី Database
     // fetch = FetchType.LAZY   : ទាញទិន្នន័យ Address តែនៅពេលដែលហៅប្រើប៉ុណ្ណោះ (ជាតម្លៃ Default របស់ @OneToMany)
     @OneToMany(mappedBy = "person", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default // ធានាថា List មិនជា null ពេលប្រើ Builder
     private List<AddressEntity> addresses = new ArrayList<>();
-
-    // Helper Method: បន្ថែម Address ហើយតភ្ជាប់ទាំងពីរទិសឱ្យស្របគ្នា
-    public void addAddress(AddressEntity address) {
-        addresses.add(address);   // ដាក់ Address ចូល List របស់ Person
-        address.setPerson(this);  // កំណត់ Person ជាម្ចាស់របស់ Address (Foreign Key)
-    }
-
-    // Helper Method: ដក Address ចេញ ហើយផ្តាច់ទំនាក់ទំនងទាំងពីរទិស
-    public void removeAddress(AddressEntity address) {
-        addresses.remove(address);
-        address.setPerson(null);
-    }
 }
 ````
 ### 🏠 3.2  AddressEntity
@@ -100,27 +85,25 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@AllArgsConstructor // បង្កើត Constructor ដែលមាន Parameter គ្រប់ Field
-@NoArgsConstructor  // បង្កើត Constructor ទទេ
-@Builder            // អនុញ្ញាតឱ្យប្រើ Builder Pattern
+@AllArgsConstructor
+@NoArgsConstructor
+@Builde
 @Getter
 @Setter
-@Entity             // កំណត់ជា Entity របស់ JPA
-@Table(name = "address") // ភ្ជាប់ទៅ Table "address" ក្នុង Database
+@Entity
+@Table(name = "address")
 public class AddressEntity {
 
     @Id // Primary Key របស់ Table address
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto Increment ដោយ Database
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
     private Long id;
-
-    @Column(name = "street", nullable = false) // ឈ្មោះផ្លូវ (តម្រូវឱ្យមាន)
+    @Column(name = "street", nullable = false)
     private String street;
-
-    @Column(name = "city", nullable = false) // ឈ្មោះក្រុង/ខេត្ត (តម្រូវឱ្យមាន)
+    @Column(name = "city", nullable = false)
     private String city;
 
-    // ទំនាក់ទំនង Many-to-One ត្រឡប់ទៅ Person (ជា Owning Side / ផ្នែកមាន Foreign Key)
+    // ទំនាក់ទំនង Many-to-One ត្រឡប់ទៅ Person
     // Address ច្រើន អាចជាកម្មសិទ្ធិរបស់ Person តែ ១ នាក់
     // fetch = FetchType.LAZY : ទាញ Person តែពេលហៅប្រើ (តម្លៃ Default របស់ @ManyToOne គឺ EAGER ដូច្នេះគួរកំណត់ LAZY)
     @ManyToOne(fetch = FetchType.LAZY)
@@ -183,10 +166,10 @@ import java.io.Serializable;
 @Data
 public class AddressRequest implements Serializable { // DTO សម្រាប់ទទួលទិន្នន័យ Address ពី Client
 
-    @NotBlank(message = "Street is required.") // ឈ្មោះផ្លូវត្រូវតែបញ្ចូល
+    @NotBlank(message = "Street is required.")
     private String street;
 
-    @NotBlank(message = "City is required.") // ឈ្មោះក្រុង/ខេត្តត្រូវតែបញ្ចូល
+    @NotBlank(message = "City is required.")
     private String city;
 }
 ````
@@ -209,8 +192,8 @@ import java.util.List;
 public class PersonResponse implements Serializable { // DTO សម្រាប់ផ្ញើទិន្នន័យ Person ត្រឡប់ទៅ Client
 
     private Long id;                       // ID របស់ Person
-    private String firstName;              // នាមខ្លួន
-    private String lastName;               // នាមត្រកូល
+    private String firstName;  
+    private String lastName;
     private List<AddressResponse> addresses; // បញ្ជី Address ទាំងអស់របស់ Person
 }
 ````
@@ -233,8 +216,8 @@ public class AddressResponse implements Serializable { // DTO សម្រាប
 
     private Long id;        // ID របស់ Address
     private Long personId;  // ID របស់ Person ដែលជាម្ចាស់ Address
-    private String street;  // ឈ្មោះផ្លូវ
-    private String city;    // ឈ្មោះក្រុង/ខេត្ត
+    private String street; 
+    private String city;
 }
 ````
 ## 🗄️ 5. Repository
@@ -269,9 +252,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service              // ប្រាប់ Spring ថា Class នេះជា Service (Business Logic Layer)
-@Transactional        // រាល់ Method ដំណើរការក្នុង Transaction (បរាជ័យ = Rollback ទាំងអស់)
-@RequiredArgsConstructor // បង្កើត Constructor សម្រាប់ Field ដែលជា final (Dependency Injection)
+@Service
+@Transactional
+@RequiredArgsConstructor
 public class PersonService {
 
     private final PersonRepo personRepo; // Inject Repository
@@ -290,33 +273,42 @@ public class PersonService {
                 .build();
 
         // ៣. បង្កើត AddressEntity ម្តងមួយៗ ហើយភ្ជាប់ទៅ Person
-        for (AddressRequest addressRequest : request.getAddresses()) {
-            AddressEntity address = AddressEntity.builder()
+        List<AddressEntity>addressEntityList = new ArrayList();
+        AddressEntity address = null;
+        if(request.getAddresses != nulll){
+          for (AddressRequest addressRequest : request.getAddresses()) {
+            address = AddressEntity.builder()
                     .street(addressRequest.getStreet())
                     .city(addressRequest.getCity())
                     .build();
-            person.addAddress(address); // Helper Method: កំណត់ទំនាក់ទំនងទាំងពីរទិស
+             address.setPerson(person);
+             addressEntityList.add(address)
+          }
+        person.setAddresses(addressEntityList);
         }
 
         // ៤. រក្សាទុក Person ចូល Database (Address ក៏ត្រូវរក្សាទុកដែរ ដោយសារ CascadeType.ALL)
         PersonEntity savePerson = personRepo.save(person);
 
         // ៥. បម្លែង List<AddressEntity> ទៅជា List<AddressResponse>
-        List<AddressResponse> addressResponses = savePerson.getAddresses().stream()
-                .map(address -> AddressResponse.builder()
-                        .id(address.getId())
-                        .personId(savePerson.getId())
-                        .street(address.getStreet())
-                        .city(address.getCity())
-                        .build())
-                .toList();
+        List<AddressResponse> addressResponsesList = new ArrayList();
+        AddressResponse addressResponse = null;
+        if(savePerson.getAddresses != null){
+          for(AddressEntity addressEntity : savePerson.getAddresse){
+            addressResponse = AddressResponse.builder
+                              .street(addressEntity.getStreet())
+                              .city(addressEntity.getCity())
+                              .build;
+           addressResponsesList.add(addressResponse);
+          }
+        }
 
         // ៦. បម្លែង PersonEntity ទៅជា PersonResponse ហើយបញ្ជូនត្រឡប់
         return PersonResponse.builder()
                 .id(savePerson.getId())
                 .firstName(savePerson.getFirstName())
                 .lastName(savePerson.getLastName())
-                .addresses(addressResponses)
+                .addresses(addressResponsesList)
                 .build();
     }
 }
@@ -336,9 +328,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController                         // Controller សម្រាប់ REST API (ត្រឡប់ទិន្នន័យជា JSON)
-@RequestMapping(value = "/api/persons") // Path មូលដ្ឋានរបស់ API ទាំងអស់ក្នុង Controller នេះ
-@RequiredArgsConstructor                // Inject PersonService តាម Constructor
+@RestController
+@RequestMapping(value = "/api/persons")
+@RequiredArgsConstructor
 public class PersonController {
 
     private final PersonService personService;
