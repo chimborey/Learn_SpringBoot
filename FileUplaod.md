@@ -115,8 +115,6 @@ app.file.upload-dir=D:\\JavaSpring\\FileUpload\\FileUpload01_demo\\FileUpload01_
 ---
 
 ## 🧱 3. Entity / DTO / Repository
-> 📝 ផ្នែកនេះ **មិនមាន** ក្នុងឯកសារដែលអ្នកផ្តល់ឱ្យ។ ខ្ញុំ **សន្និដ្ឋាន** ពីរបៀបដែល `UserService` ហៅវា (`builder()`, `getUserName()`, `existsByUserName()`)។ សូមប្រៀបធៀបនឹង Code ពិតរបស់អ្នក។
-
 ### 🧱 Entity
 ````java
 @Entity
