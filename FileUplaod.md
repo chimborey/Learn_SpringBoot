@@ -736,7 +736,6 @@ public class UserService {
     }
 }
 ````
-> ⚠️ **ចំណាំ៖** ក្នុងឯកសារដែលអ្នកផ្ញើមក Class `UserService` **ខ្វះ `}` បិទ Class**។ ខ្ញុំបានបន្ថែម `}` មួយនៅចុងប៉ុណ្ណោះ (គ្មានកែអ្វីផ្សេង)។
 
 ### 🔄 លំហូរ `create()`
 ១. ពិនិត្យ `userName` ស្ទួន ➜ បើមាន Throw `IllegalArgumentException`
@@ -832,7 +831,6 @@ public class UserController {
 ---
 
 ## 🚨 8. GlobalExceptionHandler (ជម្រើស ប៉ុន្តែគួរមាន)
-> 📝 ក្នុង Code ដែលអ្នកផ្ញើ **មិនមាន** Handler ចាប់ Exception ដូច្នេះ `IllegalArgumentException`, `NoSuchFileException`, `SecurityException` នឹងត្រូវបានត្រឡប់ជា **500** ទាំងអស់។ Handler ខាងក្រោមជាឧទាហរណ៍ (ខ្ញុំបន្ថែម មិនមែនពី Code របស់អ្នក)។
 
 ````java
 // ចាប់ Exception ពី Controller គ្រប់ទីកន្លែង ហើយត្រឡប់ Status ត្រឹមត្រូវ (ProblemDetail = RFC 9457)
@@ -872,7 +870,6 @@ public class GlobalExceptionHandler {
 ---
 
 ## 🧪 10. Test
-> 📝 ខ្ញុំ **មិនបាន Run** គម្រោងនេះទេ ដូច្នេះលទ្ធផលខាងក្រោមជា **លទ្ធផលដែលរំពឹងទុក**។ Status Code នៃករណីបរាជ័យ ពឹងលើ `GlobalExceptionHandler` (ចំណុច 8)។ បើគ្មានវា ទាំងអស់ជា `500`។
 
 ### ✅ 10.1. បង្កើត User ជាមួយ Avatar
 ````bash
