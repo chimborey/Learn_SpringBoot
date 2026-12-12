@@ -518,3 +518,6 @@ SELECT * FROM enrollment;
 | ការគ្រប់គ្រង | សាមញ្ញ ប៉ុន្តែមានដែនកំណត់ | ច្រើន Code ជាង ប៉ុន្តែបត់បែនជាង |
 | Owning Side | ម្ខាងនៃ `@ManyToMany` | `@ManyToOne` ទាំងពីរក្នុង Join Entity |
 | ស័ក្តិសមសម្រាប់ | ទំនាក់ទំនងសាមញ្ញ គ្មានទិន្នន័យបន្ថែម | ទំនាក់ទំនងដែលមានទិន្នន័យបន្ថែម (ស្ថានភាព, កាលបរិច្ឆេទ...) |
+
+## Database Schema (ERD)
+![Database ERD Diagram](docs/images/erd-diagram.jpg)
