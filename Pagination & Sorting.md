@@ -19,7 +19,7 @@ Spring Data JPA ផ្តល់ Interface `Pageable` និង `Page<T>` ដែ�
 ---
 
 ## 📦 1. Dependency
-````
+````python
     <!-- 1. Spring Data JPA: សម្រាប់គ្រប់គ្រង Entity, Relationship និងភ្ជាប់ Database -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
