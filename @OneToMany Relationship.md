@@ -8,7 +8,7 @@
 
 
 ````
-Person (1) : (N) ──< Address
+Person (1) ──< (N) Address
         @OneToMany
 ```` 
 ---
