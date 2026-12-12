@@ -519,5 +519,6 @@ SELECT * FROM enrollment;
 | Owning Side | ម្ខាងនៃ `@ManyToMany` | `@ManyToOne` ទាំងពីរក្នុង Join Entity |
 | ស័ក្តិសមសម្រាប់ | ទំនាក់ទំនងសាមញ្ញ គ្មានទិន្នន័យបន្ថែម | ទំនាក់ទំនងដែលមានទិន្នន័យបន្ថែម (ស្ថានភាព, កាលបរិច្ឆេទ...) |
 
-## Database Schema (ERD)
-![Database ERD Diagram]("C:\Users\USER\OneDrive\New folder\Pictures\Screenshots\Screenshot 2026-12-08 180121.png")
+## 10. Exercises
+![Database ERD Diagram](https://www.sqlshack.com/wp-content/uploads/2020/03/many-to-many-relationship-example.png)
+
