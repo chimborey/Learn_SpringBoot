@@ -176,3 +176,79 @@ public class FileService {
     }
 }
 ```
+---
+# 3. UserController.java
+```java
+package com.example.FileUpload01_demo.controller;
+
+import com.example.FileUpload01_demo.dto.UserResponse;
+import com.example.FileUpload01_demo.dto.UsersRequest;
+import com.example.FileUpload01_demo.service.FileService;
+import com.example.FileUpload01_demo.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.NoSuchFileException;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    // Service សម្រាប់គ្រប់គ្រង business logic របស់ User
+    private final UserService userService;
+    // Service សម្រាប់គ្រប់គ្រង upload / load / delete ឯកសារ
+    private final FileService fileService;
+
+    // ==================== 1. បង្កើត User ព្រមទាំង Upload Avatar (បើមាន) ====================
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UserResponse> createUser(
+            @ModelAttribute UsersRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        // ផ្ញើទិន្នន័យ User និង file ទៅ UserService (ដែលនឹងហៅ FileService upload)
+        UserResponse response = userService.create(request, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // ==================== 2. មើល / បង្ហាញ Avatar តាមឈ្មោះ File ====================
+    // (ប្រើបាន លុះត្រាតែ FileService មាន method loadFileResource; បើប្រើ /files/** ពី Config អាចមិនបាច់មាន endpoint នេះ)
+    @GetMapping("/avatar/{fileName:.+}")
+    public ResponseEntity<Resource> viewAvatar(@PathVariable String fileName) throws NoSuchFileException {
+        Resource resource = fileService.loadFileResource(fileName);
+        MediaType mediaType = resolveMediaType(fileName);
+
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .body(resource);
+    }
+
+    // ==================== 3. លុប Avatar File តាមឈ្មោះ File ====================
+    @DeleteMapping("/avatar/{fileName:.+}")
+    public ResponseEntity<String> deleteAvatar(@PathVariable String fileName) throws IOException {
+        // ហៅ delete(fileName) ឲ្យត្រូវជាមួយ FileService សាមញ្ញ
+        fileService.delete(fileName);
+        return ResponseEntity.ok("File deleted successfully: " + fileName);
+    }
+
+    // ==================== Helper: កំណត់ Content-Type តាម Extension ====================
+    private MediaType resolveMediaType(String fileName) {
+        String lower = fileName.toLowerCase();
+        if (lower.endsWith(".png")) {
+            return MediaType.IMAGE_PNG;
+        }
+        if (lower.endsWith(".pdf")) {
+            return MediaType.APPLICATION_PDF;
+        }
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+            return MediaType.IMAGE_JPEG;
+        }
+        return MediaType.APPLICATION_OCTET_STREAM;
+    }
+}
+```
