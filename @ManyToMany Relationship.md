@@ -520,4 +520,4 @@ SELECT * FROM enrollment;
 | ស័ក្តិសមសម្រាប់ | ទំនាក់ទំនងសាមញ្ញ គ្មានទិន្នន័យបន្ថែម | ទំនាក់ទំនងដែលមានទិន្នន័យបន្ថែម (ស្ថានភាព, កាលបរិច្ឆេទ...) |
 
 ## Database Schema (ERD)
-![Database ERD Diagram](docs/images/erd-diagram.jpg)
+![Database ERD Diagram]("C:\Users\USER\OneDrive\New folder\Pictures\Screenshots\Screenshot 2026-12-08 180121.png")
