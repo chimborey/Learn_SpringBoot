@@ -171,13 +171,13 @@ Producer ──convertAndSend──▶ Exchange ──Binding(Routing Key)──
     <artifactId>spring-retry</artifactId>
 </dependency>
 
-<!-- សម្រាប់ Controller សាកល្បង -->
+<!-- Controller សាកល្បង -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-web</artifactId>
 </dependency>
 
-<!-- សម្រាប់ផ្នែក 4–5: Database -->
+<!-- Database -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -204,13 +204,13 @@ spring.rabbitmq.username=guest
 spring.rabbitmq.password=guest
 # guest/guest ប្រើបានតែពី localhost ប៉ុណ្ណោះ — Production ត្រូវបង្កើត User ផ្ទាល់ខ្លួន (មើល RabbitMQ_Production.md)
 
-# ===== Database (ផ្នែក 4–5) =====
+# ===== Database) =====
 spring.datasource.url=jdbc:postgresql://localhost:5432/filedb
 spring.datasource.username=postgres
 spring.datasource.password=postgres
 spring.jpa.hibernate.ddl-auto=update
 
-# ===== Listener (ផ្នែក 6 ក៏អាចដាក់ជា yml) =====
+# ===== Listener  =====
 app.file.upload-dir=uploads
 ```
 
