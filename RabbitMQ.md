@@ -146,8 +146,6 @@
 | 5 | Idempotency | `com.example.FileUpload01_demo` | សារមកស្ទួន តើមិនឱ្យដំណើរការពីរដងដោយរបៀបណា? |
 | 6 | Concurrency / Prefetch | (yml) | ដំណើរការលឿន/ត្រឹមត្រូវ ដោយកំណត់ Consumer ប៉ុន្មាន? |
 
-> 📝 ផ្នែក **1–3** ស្ថិតក្នុង Project `com.example.demo` (App តែមួយ) ហើយផ្នែក **4–6** ស្ថិតក្នុង Project `FileUpload01_demo` (App ផ្សេង)។ ប្រសិនបើអ្នករួមផ្នែក 1–3 ជាមួយគ្នា ត្រូវមើលផ្នែក 7 (Bean ឈ្មោះដូចគ្នា)។
-
 ### 🔄 លំហូរសារទូទៅ
 ```
 Producer ──convertAndSend──▶ Exchange ──Binding(Routing Key)──▶ Queue ──▶ Consumer (@RabbitListener)
