@@ -1,8 +1,8 @@
 # 🐇 RabbitMQ Patterns — Producer/Consumer, Exchange, DLQ, File Event & Idempotency
-
 ---
 
 ## 📑 មាតិកា
+🐇 [RabbitMQ Overview](#-rabbitmq-overview)
 0. [ទិដ្ឋភាពរួម + Dependency + Config](#0-ទិដ្ឋភាពរួម)
 1. [Producer & Consumer & Queues](#1-producer--consumer--queues)
 2. [Exchange (Direct / Topic / Fanout)](#2-exchange)
@@ -15,6 +15,122 @@
 9. [Spring Boot 4 ខុសអ្វី?](#9-spring-boot-4-ខុសអ្វី)
 10. [Troubleshooting](#10-troubleshooting)
 11. [📌 សង្ខេប](#11--សង្ខេប)
+
+---
+
+## 🐇 RabbitMQ Overview
+
+### 📘 RabbitMQ គឺអ្វី?
+**RabbitMQ** ជា **Message Broker** (កម្មវិធីកណ្តាលសម្រាប់ផ្ញើ/ទទួលសារ) ប្រភពចំហ សរសេរដោយ Erlang។ វាប្រើពិធីការ **AMQP 0-9-1** ជាចម្បង (ក៏គាំទ្រ MQTT, STOMP តាម Plugin)។ តួនាទីរបស់វាគឺ **ផ្តាច់ទំនាក់ទំនងផ្ទាល់** រវាងអ្នកផ្ញើ (Producer) និងអ្នកទទួល (Consumer) ដោយឱ្យពួកគេទាក់ទងគ្នាតាមរយៈ Broker។
+
+### 🏤 ប្រៀបធៀបជាមួយប្រៃសណីយ៍
+| ជីវិតពិត | RabbitMQ |
+| :--- | :--- |
+| អ្នកផ្ញើសំបុត្រ | **Producer** |
+| ការិយាល័យប្រៃសណីយ៍ដែលតម្រៀបសំបុត្រ | **Exchange** |
+| ក្បួនតម្រៀប (ទៅតំបន់ណា) | **Binding + Routing Key** |
+| ប្រអប់សំបុត្ររបស់អ្នកទទួល | **Queue** |
+| អ្នកទទួលសំបុត្រ | **Consumer** |
+| ចុះហត្ថលេខាទទួលបាន | **Acknowledgement (Ack)** |
+| សំបុត្រដែលផ្ញើមិនដល់ ត្រឡប់មកការិយាល័យពិសេស | **Dead Letter Queue** |
+
+### ❓ ហេតុអ្វីប្រើ Message Queue?
+| | Synchronous (ហៅ API ផ្ទាល់) | Asynchronous (តាម RabbitMQ) |
+| :--- | :--- | :--- |
+| ការរង់ចាំ | Client រង់ចាំរហូតចប់ការងារទាំងអស់ | ឆ្លើយភ្លាម ការងារធ្វើក្រោយ |
+| ប្រសិនបើ Service ផ្សេងគាំង | ❌ Request បរាជ័យទាំងមូល | ✅ សារនៅក្នុង Queue រង់ចាំ |
+| បន្ទុកខ្ពស់ភ្លាមៗ | ❌ Server លើសបន្ទុក | ✅ Queue ស្រូបយក (Buffer) |
+| ការរួមគ្នារវាង Service | ជាប់គ្នាតឹង (Tight coupling) | ផ្តាច់គ្នា (Loose coupling) |
+| ការ Scale | ពិបាក | បន្ថែម Consumer បាន |
+
+**ឧទាហរណ៍៖** Order ត្រូវបានបង្កើត ➜ API ឆ្លើយ `202 Accepted` ភ្លាម ➜ Email, Stock, Audit ធ្វើតាមក្រោយតាម Consumer ផ្សេងគ្នា។
+
+### 🏗️ ស្ថាបត្យកម្ម
+```
+┌──────────┐   Connection (TCP)   ┌──────────────────── RabbitMQ Broker ───────────────────────┐   ┌────────────┐
+│ Producer │ ══ Channel ═════════▶│  Virtual Host "/"                                          │   │  Consumer  │
+└──────────┘                      │  ┌──────────┐  Binding   ┌─────────┐                       │   └─────▲──────┘
+                                  │  │ Exchange │──(key)────▶│ Queue A │══ Channel ════════════╪═════════╝ (ស្តាប់ + Ack)
+                                  │  │          │──(key)────▶│ Queue B │══▶ Consumer ផ្សេង
+                                  │  └──────────┘            └─────────┘                       │
+                                  └────────────────────────────────────────────────────────────┘
+```
+| ពាក្យ | ន័យ |
+| :--- | :--- |
+| **Broker** | Server RabbitMQ ទាំងមូល |
+| **Virtual Host (vhost)** | "ផ្ទះ" ដាច់ដោយឡែក (Exchange/Queue/Permission ផ្ទាល់ខ្លួន) លំនាំដើម `/` — ប្រើបំបែក Environment ឬ Project |
+| **Connection** | TCP Connection ១ ពី App ទៅ Broker (ថ្លៃ ➜ ចែករំលែក) |
+| **Channel** | ផ្លូវស្រាលៗក្នុង Connection (Thread ម្នាក់ ១ Channel) — Spring គ្រប់គ្រងឱ្យ |
+| **Exchange** | ទទួលសារពី Producer ហើយបញ្ជូនទៅ Queue (Producer មិនផ្ញើចូល Queue ផ្ទាល់) |
+| **Binding** | ច្បាប់ភ្ជាប់ Exchange ➜ Queue (ជាមួយ Routing Key/Pattern) |
+| **Queue** | ផ្ទុកសារតាមលំដាប់ FIFO រង់ចាំ Consumer |
+| **Message** | `body` (Payload) + `properties` (content_type, delivery_mode, message_id ...) + `headers` |
+| **Consumer** | ស្តាប់ Queue (Push Model: Broker រុញសារមក) |
+| **Ack / Nack** | Consumer ប្រាប់ Broker ថាបានដំណើរការហើយ / បរាជ័យ |
+| **DLX / DLQ** | Exchange / Queue សម្រាប់សារបរាជ័យ |
+
+> 📝 **Default Exchange (`""`)៖** ជា Direct Exchange ពិសេសដែលមានស្រាប់។ ផ្ញើទៅវាជាមួយ Routing Key = **ឈ្មោះ Queue** ➜ សារចូល Queue នោះផ្ទាល់ (ឧ. `convertAndSend("", "my.queue", msg)`)។ ក្នុងផ្នែក 2 Fanout ប្រើ `""` ជា Key ដែលមិនសំខាន់។
+
+### ✅ Acknowledgement (ការបញ្ជាក់)
+| សកម្មភាព | ន័យ | លទ្ធផល |
+| :--- | :--- | :--- |
+| `ack` | ដំណើរការជោគជ័យ | Broker លុបសារចេញពី Queue |
+| `nack` / `reject` + `requeue=true` | បរាជ័យ ដាក់ត្រឡប់ | សារត្រឡប់ចូល Queue (⚠️ អាច Loop មិនចេះចប់) |
+| `nack` / `reject` + `requeue=false` | បរាជ័យ មិនដាក់ត្រឡប់ | លុប **ឬ** ទៅ DLX បើ Queue មាន DLX |
+| Consumer **ដាច់** មុន Ack | មិនទាន់បាន Ack | Broker ផ្ញើសារដដែលឱ្យ Consumer ផ្សេង (ដូច្នេះត្រូវ Idempotent — ផ្នែក 5) |
+
+នៅក្នុង Spring `acknowledge-mode: auto` = Method ចប់ដោយគ្មាន Exception ➜ `ack`, បោះ Exception ➜ `nack` (ដោយ `requeue` តាម `default-requeue-rejected`)។
+
+### 🛡️ ដើម្បីកុំឱ្យសារបាត់ ត្រូវមាន ៤ ចំណុច
+| # | ចំណុច | ក្នុង Code |
+| :---: | :--- | :--- |
+| 1 | **Durable Exchange** | `new DirectExchange(name, true, false)` ➜ `durable = true` |
+| 2 | **Durable Queue** | `QueueBuilder.durable(...)` |
+| 3 | **Persistent Message** | `RabbitTemplate` ផ្ញើ `delivery_mode = 2` តាមលំនាំដើម |
+| 4 | **Publisher Confirm + Consumer Ack** | មិនទាន់មានក្នុងកំណត់ត្រា ➜ មើល `RabbitMQ_Production.md` |
+
+> ⚠️ ១–៣ ការពារពេល **Broker Restart**។ ប៉ុន្តែគ្មាន Publisher Confirm ➜ Producer មិនដឹងថា Broker ទទួលសារពិតឬអត់ (ក្នុងកំណត់ត្រា `convertAndSend` ជា Fire-and-forget)។
+
+### 🧱 ប្រភេទ Queue
+| ប្រភេទ | លក្ខណៈ | ប្រើពេលណា |
+| :--- | :--- | :--- |
+| **Classic** | លំនាំដើម សាមញ្ញ (កំណត់ត្រានេះប្រើ) | Dev, ការងារតូច |
+| **Quorum** | Replicate តាម Raft ➜ ធន់ពេល Node ដាច់, មាន `delivery-limit` | **Production** (ណែនាំ) |
+| **Stream** | Log បន្ថែមតែម្ខាង អានឡើងវិញបាន (ដូច Kafka) | Event ច្រើនខ្លាំង, Replay |
+
+### 📦 ការធានាការបញ្ជូន
+| ប្រភេទ | ន័យ | RabbitMQ |
+| :--- | :--- | :--- |
+| At-most-once | យ៉ាងច្រើនម្តង (អាចបាត់) | `ack-mode: none` |
+| **At-least-once** | យ៉ាងតិចម្តង (អាចស្ទួន) | ✅ លំនាំដើមជាមួយ Ack ➜ ត្រូវ **Idempotent** |
+| Exactly-once | ម្តងគត់ | ❌ មិនមានដោយខ្លួនឯង ➜ ធ្វើតាម At-least-once + Idempotency |
+
+### 🎯 ពេលណាគួរ / មិនគួរប្រើ
+| ✅ គួរប្រើ | ❌ មិនសូវសមស្រប |
+| :--- | :--- |
+| Background Job (Email, Report, Resize រូប) | ត្រូវការ **Replay** ប្រវត្តិ Event ច្រើនឆ្នាំ ➜ Kafka |
+| ចែក Event ទៅ Service ច្រើន (Fanout/Topic) | Throughput ខ្ពស់ខ្លាំង (រាប់លាន/វិនាទី) ➜ Kafka |
+| ឱ្យ API ឆ្លើយលឿន ដោយធ្វើការងារក្រោយ | ត្រូវការចម្លើយភ្លាមៗ (Request/Response ធម្មតា ➜ REST) |
+| Routing ស្មុគស្មាញ (Topic/Headers), DLQ, TTL, Priority | ត្រូវការលំដាប់សារតឹងរ៉ឹងលើ Consumer ច្រើន |
+
+### 🔌 Port សំខាន់
+| Port | ប្រើសម្រាប់ |
+| :---: | :--- |
+| `5672` | AMQP (App ភ្ជាប់) |
+| `5671` | AMQP ជាមួយ TLS |
+| `15672` | Management UI / HTTP API |
+| `25672` | Erlang Clustering (កុំបើកទៅ Public) |
+
+### 🧭 Overview ➜ ផ្នែកក្នុងឯកសារនេះ
+| គំនិត | មើលផ្នែក |
+| :--- | :--- |
+| Producer / Exchange / Queue / Consumer | 1 |
+| Direct / Topic / Fanout | 2 |
+| Nack, DLX, DLQ, Retry | 3 |
+| Event ក្រោយ DB Commit | 4 |
+| At-least-once ➜ Idempotency | 5 |
+| Concurrency, Prefetch, UI | 6 |
+| Publisher Confirm, Quorum Queue, Outbox | `RabbitMQ_Production.md` |
 
 ---
 
@@ -250,6 +366,7 @@ public class OrderNotificationConsumer {
 ```
 
 ### 🆕 1.4. Controller សម្រាប់សាកល្បង (`OrderController.java`)
+កំណត់ត្រារបស់អ្នកមាន Producer ប៉ុន្តែគ្មានអ្វីហៅវា ដូច្នេះត្រូវការ Controller មួយ៖
 ```java
 package com.example.demo.controller;
 
@@ -469,7 +586,7 @@ public class ExchangeDemoMessaging {
 ```
 
 ### 🆕 2.3. Controller សម្រាប់សាកល្បង
-`publishSamples()` គ
+`publishSamples()` គ្មាន Caller ក្នុង Code ដូច្នេះត្រូវការ Controller៖
 ```java
 package com.example.demo.controller;
 
@@ -504,6 +621,8 @@ curl -X POST http://localhost:8080/api/demo/exchanges
 [FANOUT-AUDIT] Payment received for Order #1001
 ```
 > 📝 **Fanout** ១ សារ ➜ **២ Log** ដោយសារមាន ២ Queue។ **Direct** និង **Topic** ១ សារ ➜ ១ Log។
+
+> ⚠️ **កំណត់ចំណាំ៖** Listener ទទួល `String` ហើយ Producer ផ្ញើ `String` តាម `RabbitTemplate` ដែលប្រើ Jackson Converter ដូច្នេះ Body ក្លាយជា JSON String (មាន `"..."`) ហើយ Converter បម្លែងត្រឡប់ជា `String`។ ការផ្ញើតាមរយៈ Controller ដូចខាងលើ ដំណើរការបានល្អ។ ប៉ុន្តែបើអ្នក Publish ដោយដៃក្នុង RabbitMQ UI សូមកំណត់ Property `content_type = application/json` ហើយដាក់ Payload ក្នុងសញ្ញា Quote (`"hello"`) បើមិនដូច្នោះទេ Converter អាចមិនអានជា `String` (ខ្ញុំមិនបាន Run ដូច្នេះសូមសាកល្បង)។
 
 ---
 
@@ -1135,6 +1254,8 @@ public class UserService {
 }
 ```
 
+> 📝 `UserController`, `User` Entity, `UsersRequest`, `UserResponse` និង `UserRepository` ដូចក្នុង **`FileUpload.md`** មិនចាំបាច់កែអ្វីទេ។ មានតែ `UserService` ដែលហៅ `fileEventProducer` បន្ថែម។
+
 ### 4.5. `FileUploadedConsumer.java` (ជំនាន់ទី ១ — Memory)
 ```java
 package com.example.FileUpload01_demo.messaging;
@@ -1355,6 +1476,8 @@ Duplicate event skipped: eventId=<...>, fileName=test.png
 ## 6. Concurrency, Prefetch & RabbitMQ UI Monitoring
 
 ### 6.1. `application.yml`
+> 📝 កំណត់ត្រាដាក់ Block នេះក្នុង Fence `java` ប៉ុន្តែវាជា **YAML** ខ្ញុំបានកែ Fence ប៉ុណ្ណោះ។
+
 ```yaml
 spring:
   rabbitmq:
@@ -1386,6 +1509,7 @@ concurrency=8, prefetch=1  ➜  អតិបរមា ៨ សារក្នុ�
 ```
 
 ### ⚠️ ការផ្សារភ្ជាប់ជាមួយ Factory ផ្ទាល់ខ្លួន (សំខាន់!)
+ក្នុងផ្នែក 3 និង 4 អ្នកបានបង្កើត Bean ឈ្មោះ **`rabbitListenerContainerFactory`** ដោយខ្លួនឯង។ Spring Boot **ឈប់** បង្កើត Factory លំនាំដើម (ដែលអនុវត្ត `spring.rabbitmq.listener.simple.*`) ➜ Property ក្នុង 6.1 **ប្រហែលជាមិនមានប្រសិទ្ធភាព** លើ Listener ដែលប្រើ Factory ផ្ទាល់ខ្លួននេះ។ វិធីដោះស្រាយមានក្នុងផ្នែក 8។
 
 ### 🖥️ 6.2. ការមើលក្នុង RabbitMQ UI (`http://localhost:15672`)
 | ផ្ទាំង | មើលអ្វី | ប្រាប់អ្នកអ្វី |
@@ -1413,7 +1537,110 @@ docker compose exec rabbitmq rabbitmqctl list_bindings
 
 ---
 
-## 7. 📌 សង្ខេប
+## 7. ⚠️ ចំណុចដែលរកឃើញក្នុង Code
+ខ្ញុំ **មិនបានកែ** Code របស់អ្នកទេ។ នេះជាបញ្ជីរបស់អ្វីដែលខ្ញុំឃើញ (ខ្ញុំមិនបាន Compile ដូច្នេះចំណុចខ្លះជា "ត្រូវពិនិត្យ")៖
+
+| # | ទីតាំង | បញ្ហា | កម្រិត | ដំណោះស្រាយ |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | 3.1 / 4.1 `import ...retry.interceptor.RetryInterceptorBuilder` | Builder នេះ (spring-retry) ទទួល `recoverer(MethodInvocationRecoverer)` ប៉ុន្តែ Code ដាក់ `MessageRecoverer` ➜ ទំនងជា **Compile Error**។ Builder សម្រាប់ AMQP ទទួល `MessageRecoverer` ត្រឹមត្រូវ | 🔴 | ប្តូរ Import (ផ្នែក 8.1) |
+| 2 | 1.1 + 3.1 `jsonMessageConverter` | Bean ឈ្មោះដូចគ្នាក្នុង ២ Config ក្នុង **App តែមួយ** ➜ Boot បោះ `BeanDefinitionOverrideException` | 🔴 | ទុកមួយ (ផ្នែក 8.2) |
+| 3 | 3.1 `rabbitListenerContainerFactory` | ជំនួស Factory លំនាំដើម ➜ **Listener ទាំងអស់** (ផ្នែក 1, 2) ក៏ប្រើ Retry ដែរ ហើយ Property `listener.simple.*` មិនអនុវត្ត | 🟠 | ប្រើ Configurer (ផ្នែក 8.3) |
+| 4 | 3.1 / 4.1 Comment | "1s -> 2s -> 4s" មិនត្រឹមត្រូវ (ជាក់ស្តែង 1s, 2s) | 🟡 | ក្នុងឯកសារនេះបានពន្យល់ហើយ |
+| 5 | 3.1 Stateless Retry | Retry ដោយ `Thread.sleep` ក្នុង Consumer Thread ➜ រារាំង Thread ពេលរង់ចាំ | 🟡 | សម្រាប់ Backoff វែង ប្រើ Retry Queue + TTL (មើល `RabbitMQ.md` ផ្នែក 12) |
+| 6 | 4.4 `UserService` | ឯកសារចូល Disk **មុន** DB Commit ➜ បើ Rollback ឯកសារនៅសល់ | 🟡 | លុបឯកសារពេល Rollback (`afterCompletion`) |
+| 7 | 4.4 `afterCommit` | Publish បរាជ័យ ➜ **Event បាត់** (DB Commit រួច) | 🟠 | Transactional Outbox (`RabbitMQ_Production.md`) |
+| 8 | 4.3 `FileService` | ពិនិត្យតែ Extension + Content-Type (Client ក្លែងបាន); `getInputStream()` មិនបិទ | 🟡 | ប្រើជំនាន់ពេញលេញក្នុង `FileUpload.md` |
+| 9 | 4.5 Idempotency ក្នុង Memory | បាត់ពេល Restart, មិនចែកគ្នារវាង Instance | 🟡 | ប្រើ 5.3 |
+| 10 | 5.1 `@UniqueConstraint(columnNames = "eventId")` + `unique = true` | ស្ទួនគ្នា (អាចបង្កើត Unique ២); ឈ្មោះ Column ក្នុង `columnNames` អាចត្រូវតែជា `event_id` ជាមួយ Naming Strategy របស់ Boot | 🟡 | ដាក់មួយ ហើយពិនិត្យ Table ដែលបង្កើត |
+| 11 | 5.3 `catch DataIntegrityViolationException` ក្នុង `@Transactional` | Transaction អាចត្រូវ Mark `rollback-only` ➜ `UnexpectedRollbackException` ពេល Commit | 🟠 | ប្រើ `REQUIRES_NEW` ឬ `INSERT ... ON CONFLICT DO NOTHING` (ត្រូវសាកល្បង) |
+| 12 | កំណត់ត្រាទូទៅ | ចំណងជើង 5.3 ខុស, "4.4" ប្រើពីរដង, Block YAML ដាក់ Fence `java`, Fence ៤ Backtick បិទដោយ ៣ | 🟢 | កែក្នុងឯកសារនេះរួច |
+| 13 | 4.1 / 3.1 | Error មួយប្រភេទ (ឧ. JSON ខូច ➜ Deserialize បរាជ័យ) ក៏ត្រូវ Retry ដែរ ទោះគ្មានប្រយោជន៍ | 🟡 | ប្រភេទ Exception ដែលមិនគួរ Retry ត្រូវកំណត់ (ផ្នែក 8.3) |
+
+---
+
+## 8. វិធីកែ (ជម្រើសណែនាំ)
+> 📝 នេះជាជម្រើស មិនមែនជំនួស Code របស់អ្នកទេ។ ពិនិត្យ និងសាកល្បងមុនប្រើ។
+
+### 8.1. Import ត្រឹមត្រូវ (Boot 3.x)
+```java
+// ❌ ដើម
+import org.springframework.retry.interceptor.RetryInterceptorBuilder;
+
+// ✅ Builder របស់ Spring AMQP (ទទួល MessageRecoverer)
+import org.springframework.amqp.rabbit.config.RetryInterceptorBuilder;
+```
+Class `RetryOperationsInterceptor` នៅតែ `org.springframework.retry.interceptor.RetryOperationsInterceptor` ដដែល។ (ខ្ញុំបានផ្ទៀងផ្ទាត់ពី Javadoc ថា `recoverer(...)` របស់ AMQP Builder ទទួល `MessageRecoverer` ហើយរបស់ spring-retry ទទួល `MethodInvocationRecoverer`។ ខ្ញុំមិនបាន Compile។)
+
+### 8.2. Converter តែមួយ
+បង្កើត `jsonMessageConverter` **តែមួយកន្លែង** (ឧ. ក្នុង `RabbitConfig`) ហើយលុបចេញពី `DlqRabbitConfig`។ Config ផ្សេងទទួលវាតាម Parameter (`MessageConverter jsonMessageConverter`) ដូចដែលមានស្រាប់។
+
+### 8.3. ប្រើ Configurer ដើម្បីរក្សា `application.yml`
+```java
+@Bean
+public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+        SimpleRabbitListenerContainerFactoryConfigurer configurer,   // Boot ផ្តល់ឱ្យ: អនុវត្ត listener.simple.* រួចហើយ
+        ConnectionFactory connectionFactory,
+        RetryOperationsInterceptor retryInterceptor) {
+
+    SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+    configurer.configure(factory, connectionFactory);   // ➜ concurrency, prefetch, ack-mode ពី yml + MessageConverter Bean
+    factory.setAdviceChain(retryInterceptor);           // បន្ថែម Retry
+    return factory;
+}
+```
+> 📝 Boot ដាក់ `MessageConverter` Bean (Jackson) ទៅក្នុង Factory តាម Configurer ដូច្នេះមិនចាំបាច់ `setMessageConverter` ទេ (ខ្ញុំមិនបាន Run ដូច្នេះសូមសាកល្បង)។
+
+**ជម្រើសសាមញ្ញជាង** (Boot 3.x) ដោយគ្មាន Bean ផ្ទាល់ខ្លួន ➜ ប្រើ Property៖
+```yaml
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: auto
+        concurrency: 3
+        max-concurrency: 8
+        prefetch: 1
+        retry:
+          enabled: true
+          initial-interval: 1s
+          multiplier: 2.0
+          max-attempts: 3
+          max-interval: 10s
+        default-requeue-rejected: false   # បរាជ័យ ➜ មិន Requeue ➜ ទៅ DLQ (Queue ត្រូវមាន x-dead-letter-exchange)
+```
+
+---
+
+## 9. Spring Boot 4 ខុសអ្វី?
+កំណត់ត្រារបស់អ្នកជា Style Boot 3.x។ បើប្តូរទៅ **Boot 4** (Spring AMQP 4)៖
+| ប្រធានបទ | Boot 3.x (កំណត់ត្រា) | Boot 4 |
+| :--- | :--- | :--- |
+| JSON Converter | `Jackson2JsonMessageConverter` | `JacksonJsonMessageConverter` (`Jackson2...` Deprecated) |
+| Retry | `spring-retry` (`RetryInterceptorBuilder`) | **Spring Retry ត្រូវបានដកចេញ** ➜ ប្រើ Retry ថ្មីរបស់ Spring Framework / `RabbitListenerRetrySettingsCustomizer` ឬ Retry Queue |
+| Jackson | `com.fasterxml.jackson` | `tools.jackson` (Jackson 3) |
+
+> ⚠️ ខ្ញុំមិនទាន់បានផ្ទៀងផ្ទាត់ឈ្មោះ Property Retry ពេញលេញរបស់ Boot 4 ទេ។ ផ្នែក Retry ក្នុង `RabbitMQ_Production.md` ប្រើ Quorum Queue + `delivery-limit` ដែលមិនពឹងលើ Spring Retry។
+
+---
+
+## 10. Troubleshooting
+| បញ្ហា | មូលហេតុ | ដំណោះស្រាយ |
+| :--- | :--- | :--- |
+| `BeanDefinitionOverrideException: jsonMessageConverter` | Bean ឈ្មោះដូចគ្នា ២ កន្លែង | ទុក Bean តែមួយ (8.2) |
+| Compile Error ត្រង់ `.recoverer(recoverer)` | Import `RetryInterceptorBuilder` ខុស Package | 8.1 |
+| `PRECONDITION_FAILED - inequivalent arg 'x-dead-letter-exchange'` | បានប្តូរ Argument របស់ Queue ដែលមានស្រាប់ | លុប Queue ចាស់ក្នុង UI ហើយ Restart |
+| សារវិលជុំមិនឈប់ (Log ដដែលៗ) | Listener បោះ Exception ដោយគ្មាន DLQ/Retry ➜ Requeue | កំណត់ `default-requeue-rejected=false` ឬមាន DLX + Reject |
+| សារចូល Queue តែ `Consumers = 0` | Consumer មិនភ្ជាប់ / ឈ្មោះ Queue ខុស | ពិនិត្យ Log + UI ➜ Queues |
+| សារបាត់ (មិនចូល Queue ណាមួយ) | គ្មាន Binding ឬ Routing Key ខុស | UI ➜ Exchanges ➜ Bindings |
+| `MessageConversionException` | JSON មិនត្រូវនឹង Type ឬ `content_type` មិនមែន JSON | ពិនិត្យ Payload + Header |
+| `Instant` Deserialize Error | ខ្វះ `jackson-datatype-jsr310` | ថែម Dependency (ជាធម្មតាមកជាមួយ Boot) |
+| Event មិនត្រូវបាន Publish (ផ្នែក 4) | ហៅក្រៅ Transaction ឬ Publish បរាជ័យក្នុង `afterCommit` | ពិនិត្យ Log `Failed to publish file uploaded event` |
+| `Duplicate entry` / Unique Violation ក្នុង Log | ការការពារ Idempotency ដំណើរការ ✅ | ធម្មតា |
+| `Connection refused` ទៅ 5672 | RabbitMQ មិនទាន់ Run | `docker compose up -d` |
+
+---
+
+## 11. 📌 សង្ខេប
 | ផ្នែក | ចំណុចសំខាន់ |
 | :--- | :--- |
 | 1 | Producer ➜ Exchange ➜ (Binding) ➜ Queue ➜ Consumer; JSON Converter ជំនួស Java Serialization |
@@ -1423,3 +1650,7 @@ docker compose exec rabbitmq rabbitmqctl list_bindings
 | 5 | At-least-once ➜ Consumer ត្រូវ **Idempotent** (`eventId` + Unique Constraint) |
 | 6 | `concurrency`, `prefetch`, `ack-mode`; Factory ផ្ទាល់ខ្លួនធ្វើឱ្យ Property មិនអនុវត្ត |
 | 7–8 | មានចំណុច ៣ ដែលគួរកែមុនគេ: Import Retry, Bean ស្ទួន, Factory |
+
+**បន្ទាប់ពីនេះ៖** Transactional Outbox, Publisher Confirms, Manual Ack, Quorum Queue → `RabbitMQ_Production.md`
+
+> 📝 **កំណត់ចំណាំ៖** លទ្ធផល Test ទាំងអស់ជាលទ្ធផលដែលរំពឹងទុក ខ្ញុំមិនបាន Run គម្រោងនេះ។ ឈ្មោះ Property និង Class របស់ Spring AMQP / Boot អាចខុសគ្នាបន្តិចតាមកំណែ។
