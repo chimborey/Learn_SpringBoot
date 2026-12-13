@@ -194,7 +194,6 @@ Producer ──convertAndSend──▶ Exchange ──Binding(Routing Key)──
     <optional>true</optional>
 </dependency>
 ```
-> 📝 **Spring Boot 4** លែងប្រើ Spring Retry ហើយប្តូរ Converter។ មើលផ្នែក 9។ កំណត់ត្រានេះមិនទាន់ត្រូវនឹង Boot 4 ដោយផ្ទាល់ទេ។
 
 ### 🧩 0.2. `application.properties` (ការភ្ជាប់ RabbitMQ)
 ```properties
