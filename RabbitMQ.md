@@ -258,7 +258,6 @@ OrderController ─▶ OrderEventProducer ─▶ [order.exchange] ──key "ord
 package com.example.demo.config;
 
 import org.springframework.amqp.core.*;
-// Boot 3.x / Spring AMQP 3.x ប្រើ Jackson2JsonMessageConverter (Boot 4 ប្តូរទៅ JacksonJsonMessageConverter — មើលផ្នែក 9)
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
